@@ -3,7 +3,7 @@ module.exports = async (req, res) => {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = (process.env.GEMINI_API_KEY || '').trim();
   if (!apiKey) {
     return res.status(500).json({ error: 'API 키가 설정되지 않았습니다.' });
   }
@@ -27,7 +27,12 @@ module.exports = async (req, res) => {
     );
 
     const data = await response.json();
-    const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || '답변을 생성하지 못했습니다. 잠시 후 다시 시도해 주세요.';
+
+    if (data.error) {
+      return res.status(200).json({ reply: `[구글 API 오류] ${data.error.message}` });
+    }
+
+    const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || '답변을 생성하지 못했습니다.';
     return res.status(200).json({ reply });
   } catch (error) {
     return res.status(500).json({ error: 'AI 서버 연결 중 오류가 발생했습니다.' });
