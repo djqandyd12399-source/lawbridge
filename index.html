@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>로브릿지(LawBridge) | 24시간 AI 법률질문 & 변호사 매칭</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+  <!-- 헤더 -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200">
+    <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
+      <a href="#" class="text-xl font-extrabold text-blue-700 tracking-tight">LawBridge</a>
+      <nav class="hidden md:flex gap-6 text-sm font-medium text-slate-600">
+        <a href="#ai-chat" class="hover:text-blue-700">AI 법률질문</a>
+        <a href="#lawyers" class="hover:text-blue-700">제휴 변호사</a>
+        <a href="#qna" class="hover:text-blue-700">법률사례 Q&A</a>
+      </nav>
+      <div class="flex gap-2">
+        <button onclick="openModal('partnerModal')" class="px-3 py-2 text-xs sm:text-sm font-semibold text-blue-700 border border-blue-200 rounded-lg hover:bg-blue-50">변호사 입점문의</button>
+        <button onclick="openModal('consultModal')" class="px-3 py-2 text-xs sm:text-sm font-semibold text-white bg-blue-700 rounded-lg hover:bg-blue-800">무료 상담신청</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- AI 질문 섹션 -->
+  <section id="ai-chat" class="max-w-3xl mx-auto px-4 pt-10 pb-14">
+    <div class="text-center mb-6">
+      <span class="inline-block px-3 py-1 text-xs font-bold text-blue-700 bg-blue-100 rounded-full mb-3">24시간 무료 AI 법률안내</span>
+      <h1 class="text-2xl sm:text-4xl font-extrabold text-slate-900 mb-2">법률 문제, AI에게 먼저 물어보세요</h1>
+      <p class="text-slate-600 text-sm sm:text-base">상황을 입력하면 1차 대응 방향을 안내하고, 필요시 전문 변호사와 연결해 드립니다.</p>
+    </div>
+
+    <!-- 추천 질문 -->
+    <div class="flex flex-wrap justify-center gap-2 mb-5">
+      <button onclick="askPreset('개인회생 신청 자격과 절차가 궁금합니다.')" class="px-3 py-1.5 bg-white border border-slate-200 rounded-full text-sm hover:border-blue-500 hover:text-blue-700">개인회생 자격</button>
+      <button onclick="askPreset('불법사금융 추심과 협박에 어떻게 대응해야 하나요?')" class="px-3 py-1.5 bg-white border border-slate-200 rounded-full text-sm hover:border-blue-500 hover:text-blue-700">불법사금융 대응</button>
+      <button onclick="askPreset('음주운전 초범으로 적발되었는데 처벌 수위가 궁금합니다.')" class="px-3 py-1.5 bg-white border border-slate-200 rounded-full text-sm hover:border-blue-500 hover:text-blue-700">음주운전 초범</button>
+      <button onclick="askPreset('사기 피해를 당했는데 고소 절차와 증거 준비 방법이 궁금합니다.')" class="px-3 py-1.5 bg-white border border-slate-200 rounded-full text-sm hover:border-blue-500 hover:text-blue-700">사기 피해 고소</button>
+    </div>
+
+    <!-- 채팅 박스 -->
+    <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+      <div id="chatBox" class="h-80 overflow-y-auto p-4 sm:p-6 space-y-4 bg-slate-50/50">
+        <div class="flex items-start gap-3">
+          <div class="w-8 h-8 rounded-full bg-blue-700 text-white flex items-center justify-center font-bold text-xs shrink-0">AI</div>
+          <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-none px-4 py-3 text-sm sm:text-base leading-relaxed shadow-xs">
+            안녕하세요. <strong>로브릿지 AI</strong>입니다. 겪고 계신 법률 문제를 편하게 입력해 주시면 핵심 대응 방향을 안내해 드리겠습니다.
+          </div>
+        </div>
+      </div>
+
+      <form onsubmit="sendMessage(event)" class="p-3 bg-white border-t border-slate-200 flex gap-2">
+        <input id="userInput" type="text" placeholder="법률 관련 질문을 입력해 주세요..." class="flex-1 px-4 py-3 text-sm sm:text-base border border-slate-300 rounded-xl focus:outline-none focus:border-blue-600" required />
+        <button id="sendBtn" type="submit" class="px-5 py-3 bg-blue-700 text-white font-semibold rounded-xl hover:bg-blue-800 shrink-0">질문</button>
+      </form>
+    </div>
+    <p class="text-center text-xs text-slate-400 mt-3">※ AI 답변은 일반적인 법률 정보 제공을 위한 참고용이며 법적 효력이 없습니다. 정확한 적용을 위해 변호사 상담을 권합니다.</p>
+  </section>
+
+  <!-- 제휴 변호사 섹션 -->
+  <section id="lawyers" class="bg-white border-y border-slate-200 py-14">
+    <div class="max-w-5xl mx-auto px-4">
+      <div class="flex items-end justify-between mb-6">
+        <div>
+          <h2 class="text-2xl font-extrabold text-slate-900">분야별 제휴 변호사</h2>
+          <p class="text-slate-600 text-sm mt-1">검증된 파트너 변호사와 비공개로 상담하세요.</p>
+        </div>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div class="border border-slate-200 rounded-2xl p-5 flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-bold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-md">회생·파산 / 채무</span>
+            <h3 class="text-lg font-bold text-slate-900 mt-3">제휴 파트너 법률사무소</h3>
+            <p class="text-sm text-slate-500 mt-1">서울 서초구 · 개인회생·파산 및 불법사금융 피해 대응 전담</p>
+          </div>
+          <button onclick="openModal('consultModal')" class="mt-5 w-full py-2.5 bg-slate-900 text-white text-sm font-semibold rounded-xl hover:bg-slate-800">상담 신청하기</button>
+        </div>
+
+        <div onclick="openModal('partnerModal')" class="border-2 border-dashed border-blue-200 bg-blue-50/40 rounded-2xl p-5 flex flex-col items-center justify-center text-center cursor-pointer hover:bg-blue-50">
+          <span class="text-xs font-bold text-blue-600 mb-1">PARTNER</span>
+          <h3 class="text-lg font-bold text-slate-800">제휴 변호사 모집 중</h3>
+          <p class="text-sm text-slate-500 mt-1">형사·이혼·민사 분야 입점 문의</p>
+          <span class="mt-4 text-sm font-semibold text-blue-700">입점 신청하기 →</span>
+        </div>
+
+        <div onclick="openModal('partnerModal')" class="border-2 border-dashed border-blue-200 bg-blue-50/40 rounded-2xl p-5 flex flex-col items-center justify-center text-center cursor-pointer hover:bg-blue-50">
+          <span class="text-xs font-bold text-blue-600 mb-1">PARTNER</span>
+          <h3 class="text-lg font-bold text-slate-800">제휴 변호사 모집 중</h3>
+          <p class="text-sm text-slate-500 mt-1">전국 지역별 파트너 변호사 모집</p>
+          <span class="mt-4 text-sm font-semibold text-blue-700">입점 신청하기 →</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 푸터 -->
+  <footer class="max-w-5xl mx-auto px-4 py-10 text-xs text-slate-500 leading-relaxed">
+    <p class="font-bold text-slate-700 mb-1">LawBridge (로브릿지)</p>
+    <p>본 플랫폼은 법률 정보 제공 및 변호사 광고·중개 공간이며, 개별 사건의 수임 및 법률 자문은 각 제휴 변호사·법무법인의 책임하에 진행됩니다.</p>
+  </footer>
+
+  <!-- 의뢰인 상담 신청 모달 -->
+  <div id="consultModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-lg font-bold">비공개 무료 상담 신청</h3>
+        <button onclick="closeModal('consultModal')" class="text-slate-400 hover:text-slate-700">✕</button>
+      </div>
+      <form onsubmit="submitForm(event, 'consultModal', '상담 신청이 접수되었습니다. 담당자가 빠르게 연락드리겠습니다.')" class="space-y-3">
+        <input type="text" placeholder="성함" required class="w-full px-3 py-2.5 border rounded-xl text-sm" />
+        <input type="tel" placeholder="연락처 (예: 010-0000-0000)" required class="w-full px-3 py-2.5 border rounded-xl text-sm" />
+        <textarea rows="3" placeholder="간단한 사건 내용을 입력해 주세요" required class="w-full px-3 py-2.5 border rounded-xl text-sm"></textarea>
+        <button type="submit" class="w-full py-3 bg-blue-700 text-white font-bold rounded-xl hover:bg-blue-800">상담 신청 완료</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 변호사 입점 문의 모달 -->
+  <div id="partnerModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-lg font-bold">변호사 제휴·입점 문의</h3>
+        <button onclick="closeModal('partnerModal')" class="text-slate-400 hover:text-slate-700">✕</button>
+      </div>
+      <form onsubmit="submitForm(event, 'partnerModal', '입점 문의가 접수되었습니다. 안내서를 전달드리겠습니다.')" class="space-y-3">
+        <input type="text" placeholder="변호사님 성함 / 사무소명" required class="w-full px-3 py-2.5 border rounded-xl text-sm" />
+        <input type="tel" placeholder="연락처" required class="w-full px-3 py-2.5 border rounded-xl text-sm" />
+        <input type="text" placeholder="주요 전문 분야 (예: 형사, 회생, 이혼)" required class="w-full px-3 py-2.5 border rounded-xl text-sm" />
+        <button type="submit" class="w-full py-3 bg-slate-900 text-white font-bold rounded-xl hover:bg-slate-800">입점 문의하기</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const chatBox = document.getElementById('chatBox');
+    const userInput = document.getElementById('userInput');
+    const sendBtn = document.getElementById('sendBtn');
+
+    function appendMessage(role, text) {
+      const div = document.createElement('div');
+      div.className = role === 'user' ? 'flex justify-end' : 'flex items-start gap-3';
+      if (role === 'user') {
+        div.innerHTML = `<div class="bg-blue-700 text-white rounded-2xl rounded-tr-none px-4 py-3 text-sm sm:text-base max-w-[80%]">${text}</div>`;
+      } else {
+        div.innerHTML = `
+          <div class="w-8 h-8 rounded-full bg-blue-700 text-white flex items-center justify-center font-bold text-xs shrink-0">AI</div>
+          <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-none px-4 py-3 text-sm sm:text-base leading-relaxed whitespace-pre-line max-w-[85%]">
+            ${text}
+            <div class="mt-3 pt-3 border-t border-slate-100">
+              <button onclick="openModal('consultModal')" class="text-xs sm:text-sm font-bold text-blue-700 hover:underline">내 상황에 맞는 전문 변호사 상담 신청하기 →</button>
+            </div>
+          </div>`;
+      }
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function askPreset(text) {
+      userInput.value = text;
+      sendMessage(new Event('submit'));
+    }
+
+    async function sendMessage(e) {
+      e.preventDefault();
+      const text = userInput.value.trim();
+      if (!text) return;
+      appendMessage('user', text);
+      userInput.value = '';
+      sendBtn.disabled = true;
+      sendBtn.textContent = '...';
+
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: text })
+        });
+        const data = await res.json();
+        appendMessage('ai', data.reply || data.error || '오류가 발생했습니다.');
+      } catch (err) {
+        appendMessage('ai', '서버 연결에 실패했습니다. 잠시 후 다시 시도해 주세요.');
+      } finally {
+        sendBtn.disabled = false;
+        sendBtn.textContent = '질문';
+      }
+    }
+
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+    function submitForm(e, id, msg) {
+      e.preventDefault();
+      alert(msg);
+      e.target.reset();
+      closeModal(id);
+    }
+  </script>
+</body>
+</html>
