@@ -16,7 +16,7 @@ module.exports = async (req, res) => {
 - 단정적인 법적 판단은 피하고, 마지막에는 "정확한 판단과 대응을 위해 아래 전문 변호사 상담을 받아보시길 권합니다."라고 안내하세요.`;
 
     const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
