@@ -138,63 +138,25 @@
     const userInput = document.getElementById('userInput');
     const sendBtn = document.getElementById('sendBtn');
 
+    function formatAiText(text) {
+      return text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/\*\*(.*?)\*\*/g, '<strong class="font-bold text-slate-900">$1</strong>')
+        .replace(/^###\s+(.*)$/gm, '<div class="font-bold text-base text-slate-900 mt-3 mb-1">$1</div>')
+        .replace(/^##\s+(.*)$/gm, '<div class="font-bold text-base text-slate-900 mt-3 mb-1">$1</div>')
+        .replace(/^\*\s+/gm, '• ')
+        .replace(/^-\s+/gm, '• ');
+    }
+
     function appendMessage(role, text) {
       const div = document.createElement('div');
       div.className = role === 'user' ? 'flex justify-end' : 'flex items-start gap-3';
       if (role === 'user') {
-        div.innerHTML = `<div class="bg-blue-700 text-white rounded-2xl rounded-tr-none px-4 py-3 text-sm sm:text-base max-w-[80%]">${text}</div>`;
+        const safeText = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        div.innerHTML = `<div class="bg-blue-700 text-white rounded-2xl rounded-tr-none px-4 py-3 text-sm sm:text-base max-w-[80%]">${safeText}</div>`;
       } else {
         div.innerHTML = `
           <div class="w-8 h-8 rounded-full bg-blue-700 text-white flex items-center justify-center font-bold text-xs shrink-0">AI</div>
-          <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-none px-4 py-3 text-sm sm:text-base leading-relaxed whitespace-pre-line max-w-[85%]">
-            ${text}
-            <div class="mt-3 pt-3 border-t border-slate-100">
-              <button onclick="openModal('consultModal')" class="text-xs sm:text-sm font-bold text-blue-700 hover:underline">내 상황에 맞는 전문 변호사 상담 신청하기 →</button>
-            </div>
-          </div>`;
-      }
-      chatBox.appendChild(div);
-      chatBox.scrollTop = chatBox.scrollHeight;
-    }
-
-    function askPreset(text) {
-      userInput.value = text;
-      sendMessage(new Event('submit'));
-    }
-
-    async function sendMessage(e) {
-      e.preventDefault();
-      const text = userInput.value.trim();
-      if (!text) return;
-      appendMessage('user', text);
-      userInput.value = '';
-      sendBtn.disabled = true;
-      sendBtn.textContent = '...';
-
-      try {
-        const res = await fetch('/api/chat', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ message: text })
-        });
-        const data = await res.json();
-        appendMessage('ai', data.reply || data.error || '오류가 발생했습니다.');
-      } catch (err) {
-        appendMessage('ai', '서버 연결에 실패했습니다. 잠시 후 다시 시도해 주세요.');
-      } finally {
-        sendBtn.disabled = false;
-        sendBtn.textContent = '질문';
-      }
-    }
-
-    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
-    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
-    function submitForm(e, id, msg) {
-      e.preventDefault();
-      alert(msg);
-      e.target.reset();
-      closeModal(id);
-    }
-  </script>
-</body>
-</html>
+          <div class
